@@ -1,0 +1,71 @@
+name: build-and-distribute
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 'stable'
+          channel: 'stable'
+      
+      - name: Install dependencies
+        run: flutter pub get
+      
+      - name: Run tests
+        run: flutter test
+      
+      - name: Analyze code
+        run: flutter analyze
+      
+      - name: Build APK
+        run: flutter build apk --release --dart-define=SIPRIX_LICENSE=${{ secrets.SIPRIX_LICENSE }}
+      
+      - name: Upload APK to Firebase App Distribution
+        if: github.ref == 'refs/heads/main'
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          token: ${{ secrets.FIREBASE_TOKEN }}
+          file: build/app/outputs/flutter-apk/app-release.apk
+          groups: testers
+          releaseNotes: |
+            New build from commit ${{ github.sha }}
+            - SIP audio calling with Siprix SDK
+            - Firebase Auth (Google + Microsoft)
+            - Power dialer with pacing
+            - Call notes and wrap-up
+            - Analytics and Crashlytics
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 'stable'
+          channel: 'stable'
+      
+      - name: Install dependencies
+        run: flutter pub get
+      
+      - name: Run tests
+        run: flutter test
+      
+      - name: Analyze code
+        run: flutter analyze
+      
+      - name: Build iOS (no signing)
+        run: flutter build ios --release --no-codesign --dart-define=SIPRIX_LICENSE=${{ secrets.SIPRIX_LICENSE }}
+      
+      # Note: iOS distribution would require proper code signing setup
+      # This is a placeholder for when signing certificates are available

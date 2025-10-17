@@ -1,0 +1,91 @@
+{
+  "project_info": {
+    "project_number": "443314621577",
+    "firebase_url": "https://clone-f2e69-default-rtdb.firebaseio.com",
+    "project_id": "clone-f2e69",
+    "storage_bucket": "clone-f2e69.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:443314621577:android:8404b3189dec2a7bc8ca58",
+        "android_client_info": {
+          "package_name": "com.u99tech.talkloop"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "443314621577-kdjmafdfdf88js5itj6rh8fgcbeml09f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.u99tech.talkloop",
+            "certificate_hash": "95ca6d9dba12eb02327a27f7e803b07a556c5927"
+          }
+        },
+        {
+          "client_id": "443314621577-h4vr31r0q1f1ok6hhj2n602qvvj6u472.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3Dj-gRSaV1rpcM_7Y-dPqc0Am6Ps4q9c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "443314621577-h4vr31r0q1f1ok6hhj2n602qvvj6u472.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "443314621577-8e1qlci2dvitkmmr5p3q3fsntufgm857.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.99tech.talkloop"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:443314621577:android:492b335f15c78628c8ca58",
+        "android_client_info": {
+          "package_name": "com.yt.youtubeclone"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "443314621577-h4vr31r0q1f1ok6hhj2n602qvvj6u472.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3Dj-gRSaV1rpcM_7Y-dPqc0Am6Ps4q9c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "443314621577-h4vr31r0q1f1ok6hhj2n602qvvj6u472.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "443314621577-8e1qlci2dvitkmmr5p3q3fsntufgm857.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.99tech.talkloop"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

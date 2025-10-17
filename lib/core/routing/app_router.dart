@@ -22,10 +22,7 @@ final appRouter = GoRouter(
       path: '/in-call',
       builder: (context, state) {
         final extra = state.extra as Map<String, dynamic>?;
-        return InCallPage(
-          to: extra?['to'] ?? '',
-          callId: extra?['callId'],
-        );
+        return InCallPage(to: extra?['to'] ?? '', callId: extra?['callId']);
       },
     ),
     GoRoute(
@@ -55,6 +52,7 @@ final appRouter = GoRouter(
 
 class HomeTabs extends StatefulWidget {
   const HomeTabs({super.key});
+
   @override
   State<HomeTabs> createState() => _HomeTabsState();
 }
@@ -62,6 +60,7 @@ class HomeTabs extends StatefulWidget {
 class _HomeTabsState extends State<HomeTabs> {
   int idx = 0;
   final pages = const [CallHistoryPage(), DialerPage(), SettingsPage()];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -75,12 +74,13 @@ class _HomeTabsState extends State<HomeTabs> {
           NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
         ],
       ),
-      floatingActionButton: idx == 0
-        ? FloatingActionButton(
-            onPressed: () => context.push('/dial'),
-            child: const Icon(Icons.add_ic_call),
-          )
-        : null,
+      floatingActionButton:
+          idx == 0
+              ? FloatingActionButton(
+                onPressed: () => context.push('/dial'),
+                child: const Icon(Icons.add_ic_call),
+              )
+              : null,
     );
   }
 }

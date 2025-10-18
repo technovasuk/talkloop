@@ -7,6 +7,7 @@ import '../bloc/call_session_event.dart';
 import '../bloc/call_session_state.dart';
 import '../widgets/call_controls.dart';
 import '../../domain/call_status.dart';
+import '../../infrastructure/call_history_repository.dart';
 import '../../../notes/presentation/widgets/notes_sheet.dart';
 
 class InCallPage extends ConsumerWidget {
@@ -22,11 +23,18 @@ class InCallPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return BlocProvider(
-      create: (context) => CallSessionBloc(ref),
+      create: (context) {
+        final bloc = CallSessionBloc(ref, CallHistoryRepository());
+        // Automatically start the call when the page loads
+        bloc.add(StartCall(to));
+        return bloc;
+      },
       child: BlocConsumer<CallSessionBloc, CallSessionState>(
         listener: (context, state) {
-          if (state.phase == CallStatus.ended || state.phase == CallStatus.failed) {
+          if (state.phase == CallStatus.ended) {
             context.go('/');
+          } else if (state.phase == CallStatus.failed) {
+            _showErrorDialog(context, state.error ?? 'Call failed');
           }
         },
         builder: (context, state) {
@@ -112,6 +120,44 @@ class InCallPage extends ConsumerWidget {
                             textAlign: TextAlign.center,
                           ),
                         ],
+                        // Debug info
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade800,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                'Debug Info',
+                                style: TextStyle(
+                                  color: Colors.grey.shade300,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Call ID: ${state.callId ?? 'None'}',
+                                style: TextStyle(color: Colors.grey.shade300, fontSize: 10),
+                              ),
+                              Text(
+                                'State: ${state.phase.name}',
+                                style: TextStyle(color: Colors.grey.shade300, fontSize: 10),
+                              ),
+                              Text(
+                                'Muted: ${state.muted}',
+                                style: TextStyle(color: Colors.grey.shade300, fontSize: 10),
+                              ),
+                              Text(
+                                'Speaker: ${state.speakerOn}',
+                                style: TextStyle(color: Colors.grey.shade300, fontSize: 10),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -126,7 +172,9 @@ class InCallPage extends ConsumerWidget {
                         }
                       },
                       onSpeaker: () {
-                        // TODO: Implement speaker toggle
+                        if (state.callId != null) {
+                          context.read<CallSessionBloc>().add(ToggleSpeaker(state.callId!));
+                        }
                       },
                       onHold: () {
                         if (state.callId != null) {
@@ -138,7 +186,7 @@ class InCallPage extends ConsumerWidget {
                         }
                       },
                       onKeypad: () {
-                        // TODO: Show DTMF keypad
+                        _showDtmfKeypad(context, state);
                       },
                       onEnd: () {
                         if (state.callId != null) {
@@ -146,6 +194,7 @@ class InCallPage extends ConsumerWidget {
                         }
                       },
                       isMuted: state.muted,
+                      isSpeakerOn: state.speakerOn,
                       isOnHold: state.phase == CallStatus.onHold,
                     ),
                   ),
@@ -155,6 +204,144 @@ class InCallPage extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+
+  void _showDtmfKeypad(BuildContext context, CallSessionState state) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.black,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'DTMF Keypad',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 20),
+            GridView.count(
+              shrinkWrap: true,
+              crossAxisCount: 3,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.2,
+              children: [
+                '1', '2', '3',
+                '4', '5', '6',
+                '7', '8', '9',
+                '*', '0', '#',
+              ].map((digit) => _buildDtmfButton(context, digit, state)).toList(),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDtmfButton(BuildContext context, String digit, CallSessionState state) {
+    return InkWell(
+      onTap: () {
+        if (state.callId != null) {
+          context.read<CallSessionBloc>().add(SendDtmf(state.callId!, digit));
+        }
+      },
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.grey.shade800,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Center(
+          child: Text(
+            digit,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showErrorDialog(BuildContext context, String errorMessage) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        bool isSipConfigError = errorMessage.toLowerCase().contains('sip account') || 
+                               errorMessage.toLowerCase().contains('sip authentication');
+        
+        return AlertDialog(
+          backgroundColor: Colors.grey.shade900,
+          title: const Row(
+            children: [
+              Icon(Icons.error, color: Colors.red),
+              SizedBox(width: 8),
+              Text(
+                'Call Failed',
+                style: TextStyle(color: Colors.white),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                errorMessage,
+                style: const TextStyle(color: Colors.white70),
+              ),
+              if (isSipConfigError) ...[
+                const SizedBox(height: 12),
+                const Text(
+                  'Please configure your SIP account in Settings to make calls.',
+                  style: TextStyle(
+                    color: Colors.orange,
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            if (isSipConfigError)
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop(); // Close dialog
+                  context.go('/settings'); // Navigate to settings
+                },
+                child: const Text(
+                  'Settings',
+                  style: TextStyle(color: Colors.orange),
+                ),
+              ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close dialog
+                context.go('/'); // Navigate to main screen
+              },
+              child: const Text(
+                'OK',
+                style: TextStyle(color: Colors.blue),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

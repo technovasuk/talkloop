@@ -1,25 +1,62 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/analytics/analytics_service.dart';
+import 'package:go_router/go_router.dart';
+import '../../../auth/infrastructure/firebase_auth_repository.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fa;
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final analytics = ref.read(analyticsServiceProvider);
+    final authRepo = ref.read(firebaseAuthRepositoryProvider);
+
+    // Listen to auth state changes and navigate when user logs out
+    ref.listen<AsyncValue<fa.User?>>(authStateProvider, (previous, next) {
+      next.when(
+        data: (user) {
+          if (user == null && previous?.value != null) {
+            // User just logged out, navigate to sign-in
+            if (context.mounted) {
+              context.go('/sign-in');
+            }
+          }
+        },
+        loading: () {
+          // Still loading
+        },
+        error: (_, __) {
+          // Error occurred
+        },
+      );
+    });
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
         backgroundColor: Theme.of(context).primaryColor,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications),
+            onPressed: () {
+              context.push('/notifications');
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.add_ic_call),
+            onPressed: () {
+              context.push('/dial');
+            },
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // SIP Configuration Section
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -27,89 +64,29 @@ class SettingsPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Analytics & Testing',
+                      'SIP Configuration',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () async {
-                        await analytics.logAuthLoginSuccess('google');
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Logged auth_login_success event')),
-                          );
-                        }
+                    ListTile(
+                      leading: const Icon(Icons.phone, color: Colors.blue),
+                      title: const Text('SIP Account'),
+                      subtitle: const Text('Configure your SIP server details'),
+                      trailing: const Icon(Icons.arrow_forward_ios),
+                      onTap: () {
+                        context.push('/sip-account');
                       },
-                      child: const Text('Test Auth Login Success'),
-                    ),
-                    const SizedBox(height: 8),
-                    ElevatedButton(
-                      onPressed: () async {
-                        await analytics.logCallOutgoingStart('+1234567890');
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Logged call_outgoing_start event')),
-                          );
-                        }
-                      },
-                      child: const Text('Test Call Start'),
-                    ),
-                    const SizedBox(height: 8),
-                    ElevatedButton(
-                      onPressed: () async {
-                        await analytics.logDialerStart();
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Logged dialer_start event')),
-                          );
-                        }
-                      },
-                      child: const Text('Test Dialer Start'),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Crashlytics Testing',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ElevatedButton(
-                      onPressed: () async {
-                        await analytics.logError(
-                          Exception('Test non-fatal error'),
-                          StackTrace.current,
-                        );
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Logged non-fatal error to Crashlytics')),
-                          );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                      ),
-                      child: const Text('Test Non-Fatal Error'),
-                    ),
-                    const SizedBox(height: 8),
-                    ElevatedButton(
-                      onPressed: () {
-                        analytics.testCrash();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                      ),
-                      child: const Text('Test Crash (App will crash)'),
                     ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 16),
+            
+            // App Information Section
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -123,10 +100,52 @@ class SettingsPage extends ConsumerWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    _buildInfoRow('Version', '1.0.0'),
+                    _buildInfoRow('Build', '1'),
+                    _buildInfoRow('Firebase Project', 'clone-f2e69'),
                     const SizedBox(height: 8),
-                    const Text('Version: 1.0.0'),
-                    const Text('Build: 1'),
-                    const Text('Firebase Project: clone-f2e69'),
+                    const Text(
+                      'TalkLoop - VoIP Communication App',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            
+            // Logout Section
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Account',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ListTile(
+                      leading: const Icon(Icons.logout, color: Colors.red),
+                      title: const Text(
+                        'Logout',
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      subtitle: const Text('Sign out of your account'),
+                      onTap: () => _showLogoutDialog(context, authRepo),
+                    ),
                   ],
                 ),
               ),
@@ -134,6 +153,76 @@ class SettingsPage extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text(
+              '$label:',
+              style: const TextStyle(
+                fontWeight: FontWeight.w500,
+                color: Colors.grey,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context, FirebaseAuthRepository authRepo) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Logout'),
+          content: const Text('Are you sure you want to logout?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.of(context).pop();
+                try {
+                  await authRepo.signOut();
+                  // The auth state listener should handle navigation automatically
+                  // No need to manually navigate here
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Logout failed: $e'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                }
+              },
+              child: const Text(
+                'Logout',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- VoIP Entitlements -->
+	<key>com.apple.developer.voip-services</key>
+	<true/>
+	
+	<!-- Background App Refresh -->
+	<key>com.apple.developer.background-app-refresh</key>
+	<true/>
+	
+	<!-- Push Notifications -->
+	<key>aps-environment</key>
+	<string>development</string>
+	
+	<!-- Network Extensions -->
+	<key>com.apple.developer.networking.networkextension</key>
+	<array>
+		<string>app-proxy-provider</string>
+		<string>content-filter-provider</string>
+		<string>packet-tunnel-provider</string>
+		<string>dns-proxy-provider</string>
+	</array>
+	
+	<!-- Audio Session -->
+	<key>com.apple.developer.audio-session</key>
+	<true/>
+</dict>
+</plist>
+

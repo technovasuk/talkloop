@@ -3,6 +3,7 @@ import '../../domain/call_status.dart';
 class CallSessionState {
   final CallStatus phase;
   final bool muted;
+  final bool speakerOn;
   final String? error;
   final int? callId;
   final String? to;
@@ -11,6 +12,7 @@ class CallSessionState {
   const CallSessionState({
     this.phase = CallStatus.idle,
     this.muted = false,
+    this.speakerOn = false,
     this.error,
     this.callId,
     this.to,
@@ -20,6 +22,7 @@ class CallSessionState {
   CallSessionState copyWith({
     CallStatus? phase,
     bool? muted,
+    bool? speakerOn,
     String? error,
     int? callId,
     String? to,
@@ -28,6 +31,7 @@ class CallSessionState {
     return CallSessionState(
       phase: phase ?? this.phase,
       muted: muted ?? this.muted,
+      speakerOn: speakerOn ?? this.speakerOn,
       error: error,
       callId: callId ?? this.callId,
       to: to ?? this.to,

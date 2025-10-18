@@ -45,5 +45,45 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	
+	<!-- VoIP and Audio Permissions -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app needs microphone access to make and receive VoIP calls.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>This app needs camera access for video calls.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>This app needs local network access for VoIP calling.</string>
+	
+	<!-- Background Modes for VoIP -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>voip</string>
+		<string>background-processing</string>
+	</array>
+	
+	<!-- Required for VoIP -->
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>microphone</string>
+		<string>telephony</string>
+	</array>
+	
+	<!-- Network Security -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>dialer.99technologies.com</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSExceptionMinimumTLSVersion</key>
+				<string>TLSv1.0</string>
+			</dict>
+		</dict>
+	</dict>
 </dict>
 </plist>

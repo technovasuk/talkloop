@@ -7,6 +7,7 @@ class CallControls extends StatelessWidget {
   final VoidCallback onKeypad;
   final VoidCallback onEnd;
   final bool isMuted;
+  final bool isSpeakerOn;
   final bool isOnHold;
 
   const CallControls({
@@ -17,6 +18,7 @@ class CallControls extends StatelessWidget {
     required this.onKeypad,
     required this.onEnd,
     this.isMuted = false,
+    this.isSpeakerOn = false,
     this.isOnHold = false,
   });
 
@@ -33,13 +35,13 @@ class CallControls extends StatelessWidget {
           color: isMuted ? Colors.red : Colors.grey,
         ),
         _roundButton(
-          icon: Icons.volume_up,
+          icon: isSpeakerOn ? Icons.volume_up : Icons.volume_down,
           onTap: onSpeaker,
-          color: Colors.grey,
+          color: isSpeakerOn ? Colors.blue : Colors.grey,
         ),
         _roundButton(
           icon: isOnHold ? Icons.play_circle : Icons.pause_circle,
-          onTap: isOnHold ? onHold : onHold,
+          onTap: onHold,
           color: Colors.grey,
         ),
         _roundButton(

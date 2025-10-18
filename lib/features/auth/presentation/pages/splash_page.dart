@@ -70,7 +70,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
           _checkAuthAndNavigate();
         }
       });
-      
+
       // Fallback navigation after 4 seconds total
       _navigationTimer = Timer(const Duration(seconds: 4), () {
         if (mounted && !_hasNavigated) {
@@ -82,7 +82,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
 
   void _checkAuthAndNavigate() {
     if (!mounted || _hasNavigated || !_canNavigate) return;
-    
+
     // Check the current auth state and navigate accordingly
     final currentAuthState = ref.read(authStateProvider);
     currentAuthState.when(
@@ -124,7 +124,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
     // Listen to auth state changes and navigate accordingly
     ref.listen<AsyncValue<fa.User?>>(authStateProvider, (previous, next) {
       if (!mounted || _hasNavigated || !_canNavigate) return;
-      
+
       next.when(
         data: (user) {
           if (user != null) {

@@ -130,8 +130,10 @@ class _DialerPageState extends ConsumerState<DialerPage> {
         startTime: _currentSession!.startTime,
         endTime: _currentSession!.endTime,
         totalCalls: _currentSession!.totalCalls + 1,
-        connectedCalls: _currentSession!.connectedCalls + (outcome == 'Connected' ? 1 : 0),
-        successfulCalls: _currentSession!.successfulCalls + (outcome == 'Connected' ? 1 : 0),
+        connectedCalls:
+            _currentSession!.connectedCalls + (outcome == 'Connected' ? 1 : 0),
+        successfulCalls:
+            _currentSession!.successfulCalls + (outcome == 'Connected' ? 1 : 0),
       );
     });
 
@@ -163,15 +165,37 @@ class _DialerPageState extends ConsumerState<DialerPage> {
   @override
   Widget build(BuildContext context) {
     final currentLead = _currentSession?.currentLead;
-    final progress = _currentSession != null 
-        ? (_currentSession!.currentLeadIndex / _currentSession!.leads.length)
-        : 0.0;
+    final progress =
+        _currentSession != null
+            ? (_currentSession!.currentLeadIndex /
+                _currentSession!.leads.length)
+            : 0.0;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Power Dialer'),
         backgroundColor: Theme.of(context).primaryColor,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications),
+            onPressed: () {
+              context.push('/notifications');
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.add_ic_call),
+            onPressed: () {
+              context.push('/dial');
+            },
+          ),
+         /* IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              context.push('/settings');
+            },
+          ),*/
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -212,7 +236,9 @@ class _DialerPageState extends ConsumerState<DialerPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Progress: ${_currentSession?.currentLeadIndex ?? 0}/${_currentSession?.leads.length ?? 0}'),
+                        Text(
+                          'Progress: ${_currentSession?.currentLeadIndex ?? 0}/${_currentSession?.leads.length ?? 0}',
+                        ),
                         Text('${(progress * 100).toInt()}%'),
                       ],
                     ),
@@ -223,8 +249,12 @@ class _DialerPageState extends ConsumerState<DialerPage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Total: ${_currentSession?.totalCalls ?? 0}'),
-                        Text('Connected: ${_currentSession?.connectedCalls ?? 0}'),
-                        Text('Success: ${_currentSession?.successfulCalls ?? 0}'),
+                        Text(
+                          'Connected: ${_currentSession?.connectedCalls ?? 0}',
+                        ),
+                        Text(
+                          'Success: ${_currentSession?.successfulCalls ?? 0}',
+                        ),
                       ],
                     ),
                   ],
@@ -251,7 +281,8 @@ class _DialerPageState extends ConsumerState<DialerPage> {
                       const SizedBox(height: 8),
                       Text('Name: ${currentLead.name}'),
                       Text('Phone: ${currentLead.phone}'),
-                      if (currentLead.company != null) Text('Company: ${currentLead.company}'),
+                      if (currentLead.company != null)
+                        Text('Company: ${currentLead.company}'),
                     ],
                   ),
                 ),
@@ -331,20 +362,18 @@ class _DialerPageState extends ConsumerState<DialerPage> {
             if (_isDialing && !_isPaused) ...[
               const Text(
                 'Quick Outcomes',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
-                children: CallOutcomeEntity.outcomes.map((outcome) {
-                  return ElevatedButton(
-                    onPressed: () => _recordOutcome(outcome),
-                    child: Text(outcome),
-                  );
-                }).toList(),
+                children:
+                    CallOutcomeEntity.outcomes.map((outcome) {
+                      return ElevatedButton(
+                        onPressed: () => _recordOutcome(outcome),
+                        child: Text(outcome),
+                      );
+                    }).toList(),
               ),
             ],
           ],

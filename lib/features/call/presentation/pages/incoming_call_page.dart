@@ -6,6 +6,7 @@ import '../bloc/call_session_bloc.dart';
 import '../bloc/call_session_event.dart';
 import '../bloc/call_session_state.dart';
 import '../../domain/call_status.dart';
+import '../../infrastructure/call_history_repository.dart';
 
 class IncomingCallPage extends ConsumerWidget {
   final String from;
@@ -20,7 +21,7 @@ class IncomingCallPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return BlocProvider(
-      create: (context) => CallSessionBloc(ref),
+      create: (context) => CallSessionBloc(ref, CallHistoryRepository()),
       child: BlocConsumer<CallSessionBloc, CallSessionState>(
         listener: (context, state) {
           if (state.phase == CallStatus.ended || state.phase == CallStatus.failed) {

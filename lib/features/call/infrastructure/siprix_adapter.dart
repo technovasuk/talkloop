@@ -3,6 +3,7 @@ import 'package:siprix_voip_sdk/siprix_voip_sdk.dart';
 import 'package:siprix_voip_sdk/accounts_model.dart';
 import 'package:siprix_voip_sdk/calls_model.dart';
 import 'package:siprix_voip_sdk/logs_model.dart';
+import 'package:siprix_voip_sdk/network_model.dart';
 
 final siprixSdkProvider = Provider<SiprixVoipSdk>((ref) => SiprixVoipSdk());
 final logsModelProvider = Provider<LogsModel>((ref) {
@@ -34,12 +35,14 @@ Future<void> addSipAccount(WidgetRef ref, {
   required String extension,
   required String password,
   int expire = 300,
+  String transport = 'TLS', // Default to TLS for security
 }) async {
   final accounts = ref.read(accountsModelProvider);
   final acc = AccountModel()
     ..sipServer = server
     ..sipExtension = extension
     ..sipPassword = password
-    ..expireTime = expire;
+    ..expireTime = expire
+    ..transport = transport == 'TLS' ? SipTransport.tls : (transport == 'TCP' ? SipTransport.tcp : SipTransport.udp);
   await accounts.addAccount(acc);
 }

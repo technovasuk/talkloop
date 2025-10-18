@@ -42,3 +42,8 @@ class SendDtmf extends CallSessionEvent {
   final String tone;
   SendDtmf(this.callId, this.tone);
 }
+
+class ToggleSpeaker extends CallSessionEvent {
+  final int callId;
+  ToggleSpeaker(this.callId);
+}

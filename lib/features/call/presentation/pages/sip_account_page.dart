@@ -84,75 +84,75 @@ class _SipAccountPageState extends ConsumerState<SipAccountPage> {
     }
   }
 
-  Future<void> _quickSetup() async {
-    setState(() => _isLoading = true);
+    Future<void> _quickSetup() async {
+      setState(() => _isLoading = true);
 
-    try {
-      // Request VoIP permissions first
-      final permissionsGranted =
-          await PermissionHandler.requestVoIPPermissions();
+      try {
+        // Request VoIP permissions first
+        final permissionsGranted =
+            await PermissionHandler.requestVoIPPermissions();
 
-      if (!permissionsGranted) {
+        if (!permissionsGranted) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Please grant microphone and phone permissions to use VoIP calling.',
+                ),
+                backgroundColor: Colors.orange,
+              ),
+            );
+          }
+          return;
+        }
+
+        // Store credentials securely
+        await _storage.write(
+          key: 'sip_server',
+          value: 'dialer.99technologies.com',
+        );
+        await _storage.write(key: 'sip_extension', value: '5001');
+        await _storage.write(
+          key: 'sip_password',
+          value: '6ec59ad4dd701717de18363e10f3fd74',
+        );
+        await _storage.write(key: 'sip_transport', value: 'TLS');
+
+        // Add account to Siprix
+        await addSipAccount(
+          ref,
+          server: 'dialer.99technologies.com',
+          extension: '5001',
+          password: '6ec59ad4dd701717de18363e10f3fd74',
+          transport: 'TLS',
+        );
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
-                'Please grant microphone and phone permissions to use VoIP calling.',
+                'SIP account configured successfully! You can now make calls.',
               ),
-              backgroundColor: Colors.orange,
+              backgroundColor: Colors.green,
+            ),
+          );
+          Navigator.of(context).pop();
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Failed to configure SIP account: $e'),
+              backgroundColor: Colors.red,
             ),
           );
         }
-        return;
-      }
-
-      // Store credentials securely
-      await _storage.write(
-        key: 'sip_server',
-        value: 'dialer.99technologies.com',
-      );
-      await _storage.write(key: 'sip_extension', value: '5001');
-      await _storage.write(
-        key: 'sip_password',
-        value: '6ec59ad4dd701717de18363e10f3fd74',
-      );
-      await _storage.write(key: 'sip_transport', value: 'TLS');
-
-      // Add account to Siprix
-      await addSipAccount(
-        ref,
-        server: 'dialer.99technologies.com',
-        extension: '5001',
-        password: '6ec59ad4dd701717de18363e10f3fd74',
-        transport: 'TLS',
-      );
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'SIP account configured successfully! You can now make calls.',
-            ),
-            backgroundColor: Colors.green,
-          ),
-        );
-        Navigator.of(context).pop();
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to configure SIP account: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
+      } finally {
+        if (mounted) {
+          setState(() => _isLoading = false);
+        }
       }
     }
-  }
 
   @override
   Widget build(BuildContext context) {

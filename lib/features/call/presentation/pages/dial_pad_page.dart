@@ -66,9 +66,9 @@ class _DialPadPageState extends ConsumerState<DialPadPage> {
       return '${number.substring(0, 3)}-${number.substring(3)}';
     }
     if (number.length <= 10) {
-      return '(${number.substring(0, 3)}) ${number.substring(3, 6)}-${number.substring(6)}';
+      return '${number.substring(0, 3)} ${number.substring(3, 6)}-${number.substring(6)}';
     }
-    return '${number.substring(0, 1)} (${number.substring(1, 4)}) ${number.substring(4, 7)}-${number.substring(7)}';
+    return '${number.substring(0, 1)} ${number.substring(1, 4)} ${number.substring(4, 7)}-${number.substring(7)}';
   }
 
   @override
@@ -170,7 +170,7 @@ class _DialPadPageState extends ConsumerState<DialPadPage> {
                   _dialButton('7', 'PQRS', isDark),
                   _dialButton('8', 'TUV', isDark),
                   _dialButton('9', 'WXYZ', isDark),
-                  _dialButton('', '', isDark, isEmpty: true),
+                  _dialButton('*', '', isDark),
                   _dialButton('0', '+', isDark),
                   _dialButton('#', '', isDark),
                 ],
@@ -213,6 +213,7 @@ class _DialPadPageState extends ConsumerState<DialPadPage> {
     
     return GestureDetector(
       onTap: () => _addDigit(number),
+      onLongPress: number == '0' ? () => _addDigit('+') : null,
       child: Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,

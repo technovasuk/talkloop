@@ -53,6 +53,8 @@
 	<string>This app needs camera access for video calls.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>This app needs local network access for VoIP calling.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>This app needs access to your contacts to import them and make calls or send messages.</string>
 	
 	<!-- Background Modes for VoIP -->
 	<key>UIBackgroundModes</key>

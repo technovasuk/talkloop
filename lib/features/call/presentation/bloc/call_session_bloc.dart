@@ -14,6 +14,7 @@ class CallSessionBloc extends Bloc<CallSessionEvent, CallSessionState> {
   final CallHistoryService _callHistoryService;
   String? _currentCallHistoryId;
   DateTime? _callStartTime;
+  bool _callStarted = false;
   
   CallSessionBloc(this.ref, CallHistoryRepository callHistoryRepository) 
       : _callHistoryService = CallHistoryService(),
@@ -26,9 +27,17 @@ class CallSessionBloc extends Bloc<CallSessionEvent, CallSessionState> {
     on<Hold>(_onHold);
     on<Resume>(_onResume);
     on<SendDtmf>(_onDtmf);
+    on<ResetCallState>(_onResetCallState);
   }
 
   Future<void> _onStartCall(StartCall event, Emitter<CallSessionState> emit) async {
+    // Prevent duplicate calls
+    if (_callStarted) {
+      print('🚫 Call already started, ignoring duplicate StartCall event');
+      return;
+    }
+    
+    _callStarted = true;
     print('🚀 Starting call to: ${event.to}');
     
     final accounts = ref.read(accountsModelProvider);
@@ -113,6 +122,7 @@ class CallSessionBloc extends Bloc<CallSessionEvent, CallSessionState> {
       }
       
       emit(state.copyWith(phase: CallStatus.failed, error: userFriendlyError));
+      _callStarted = false; // Reset flag on failure
     }
   }
 
@@ -193,6 +203,7 @@ class CallSessionBloc extends Bloc<CallSessionEvent, CallSessionState> {
     // Reset call tracking variables
     _currentCallHistoryId = null;
     _callStartTime = null;
+    _callStarted = false;
   }
 
   Future<void> _onToggleMute(ToggleMute event, Emitter<CallSessionState> emit) async {
@@ -323,5 +334,15 @@ class CallSessionBloc extends Bloc<CallSessionEvent, CallSessionState> {
     } else {
       return 'Call failed. Please check your SIP account settings and try again.';
     }
+  }
+
+  Future<void> _onResetCallState(ResetCallState event, Emitter<CallSessionState> emit) async {
+    // Reset the call state to idle
+    emit(const CallSessionState());
+    
+    // Reset tracking variables
+    _currentCallHistoryId = null;
+    _callStartTime = null;
+    _callStarted = false;
   }
 }

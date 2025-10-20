@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../infrastructure/firebase_auth_repository.dart';
+import '../../application/auth_notifier.dart';
 
 class SignInPage extends ConsumerStatefulWidget {
   const SignInPage({super.key});
@@ -15,7 +15,6 @@ class _SignInPageState extends ConsumerState<SignInPage>
   late AnimationController _logoController;
   late AnimationController _textController;
   late AnimationController _buttonController;
-  late AnimationController _loadingController;
 
   late Animation<double> _logoFadeAnimation;
   late Animation<double> _logoScaleAnimation;
@@ -23,10 +22,13 @@ class _SignInPageState extends ConsumerState<SignInPage>
   late Animation<double> _textFadeAnimation;
   late Animation<Offset> _buttonSlideAnimation;
   late Animation<double> _buttonFadeAnimation;
-  late Animation<double> _loadingRotationAnimation;
 
-  bool _isLoading = false;
-  String? _loadingProvider;
+  // Form controllers
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  bool _obscurePassword = true;
+  bool _rememberMe = true;
 
   @override
   void initState() {
@@ -92,14 +94,6 @@ class _SignInPageState extends ConsumerState<SignInPage>
       ),
     );
 
-    // Loading animation
-    _loadingController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
-      vsync: this,
-    );
-    _loadingRotationAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _loadingController, curve: Curves.linear),
-    );
 
     // Start animations
     _startAnimations();
@@ -120,27 +114,37 @@ class _SignInPageState extends ConsumerState<SignInPage>
     _logoController.dispose();
     _textController.dispose();
     _buttonController.dispose();
-    _loadingController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
-  Future<void> _handleSignIn(
-    Future<void> Function() signInFunction,
-    String provider,
-  ) async {
-    if (_isLoading) return;
+  Future<void> _handleEmailSignIn() async {
+    if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isLoading = true;
-      _loadingProvider = provider;
-    });
-
-    _loadingController.repeat();
-
+    final authNotifier = ref.read(authNotifierProvider.notifier);
+    
     try {
-      await signInFunction();
+      await authNotifier.signIn(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+      
       if (mounted) {
-        context.go('/');
+        final authState = ref.read(authNotifierProvider);
+        if (authState.isAuthenticated) {
+          context.go('/');
+        } else if (authState.error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(authState.error!),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -154,22 +158,57 @@ class _SignInPageState extends ConsumerState<SignInPage>
           ),
         );
       }
-    } finally {
+    }
+  }
+
+  Future<void> _handleSocialSignIn(
+    Future<void> Function() signInFunction,
+    String provider,
+  ) async {
+    final authNotifier = ref.read(authNotifierProvider.notifier);
+    if (authNotifier.isLoading) return;
+
+    try {
+      await signInFunction();
+      
       if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _loadingProvider = null;
-        });
-        _loadingController.stop();
+        final authState = ref.read(authNotifierProvider);
+        if (authState.isAuthenticated) {
+          context.go('/');
+        } else if (authState.error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(authState.error!),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Sign in failed: $e'),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authNotifierProvider);
+    
     return Scaffold(
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -228,7 +267,158 @@ class _SignInPageState extends ConsumerState<SignInPage>
                 },
               ),
 
-              const SizedBox(height: 48),
+              const SizedBox(height: 32),
+
+              // Email/Password Form
+              AnimatedBuilder(
+                animation: _buttonController,
+                builder: (context, child) {
+                  return SlideTransition(
+                    position: _buttonSlideAnimation,
+                    child: FadeTransition(
+                      opacity: _buttonFadeAnimation,
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          children: [
+                            // Email Field
+                            TextFormField(
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration: InputDecoration(
+                                labelText: 'Email',
+                                hintText: 'Enter your email',
+                                prefixIcon: const Icon(Icons.email_outlined),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                filled: true,
+                                fillColor: Theme.of(context).cardColor,
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter your email';
+                                }
+                                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                                    .hasMatch(value)) {
+                                  return 'Please enter a valid email';
+                                }
+                                return null;
+                              },
+                            ),
+                            
+                            const SizedBox(height: 16),
+                            
+                            // Password Field
+                            TextFormField(
+                              controller: _passwordController,
+                              obscureText: _obscurePassword,
+                              decoration: InputDecoration(
+                                labelText: 'Password',
+                                hintText: 'Enter your password',
+                                prefixIcon: const Icon(Icons.lock_outlined),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _obscurePassword = !_obscurePassword;
+                                    });
+                                  },
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                filled: true,
+                                fillColor: Theme.of(context).cardColor,
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter your password';
+                                }
+                                if (value.length < 6) {
+                                  return 'Password must be at least 6 characters';
+                                }
+                                return null;
+                              },
+                            ),
+                            
+                            const SizedBox(height: 16),
+                            
+                            // Remember Me Checkbox
+                            Row(
+                              children: [
+                                Checkbox(
+                                  value: _rememberMe,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _rememberMe = value ?? false;
+                                    });
+                                  },
+                                ),
+                                const Text('Remember me'),
+                              ],
+                            ),
+                            
+                            const SizedBox(height: 24),
+                            
+                            // Sign In Button
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: authState.isLoading ? null : _handleEmailSignIn,
+                                style: ElevatedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                child: authState.isLoading
+                                    ? const SizedBox(
+                                        height: 20,
+                                        width: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Text(
+                                        'Sign In',
+                                        style: TextStyle(fontSize: 16),
+                                      ),
+                              ),
+                            ),
+                            
+                            const SizedBox(height: 24),
+                            
+                            // Divider
+                            Row(
+                              children: [
+                                const Expanded(child: Divider()),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  child: Text(
+                                    'OR',
+                                    style: TextStyle(
+                                      color: Colors.grey[600],
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                const Expanded(child: Divider()),
+                              ],
+                            ),
+                            
+                            const SizedBox(height: 24),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
 
               // Animated Buttons
               AnimatedBuilder(
@@ -243,36 +433,14 @@ class _SignInPageState extends ConsumerState<SignInPage>
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton.icon(
-                              onPressed:
-                                  _isLoading
-                                      ? null
-                                      : () => _handleSignIn(() async {
-                                        final authRepo = ref.read(
-                                          firebaseAuthRepositoryProvider,
-                                        );
-                                        await authRepo.signInWithGoogle();
+                              onPressed: authState.isLoading
+                                  ? null
+                                  : () => _handleSocialSignIn(() async {
+                                        final authNotifier = ref.read(authNotifierProvider.notifier);
+                                        await authNotifier.signInWithGoogle();
                                       }, 'Google'),
-                              icon:
-                                  _isLoading && _loadingProvider == 'Google'
-                                      ? AnimatedBuilder(
-                                        animation: _loadingRotationAnimation,
-                                        builder: (context, child) {
-                                          return Transform.rotate(
-                                            angle:
-                                                _loadingRotationAnimation
-                                                    .value *
-                                                2 *
-                                                3.14159,
-                                            child: const Icon(Icons.refresh),
-                                          );
-                                        },
-                                      )
-                                      : const Icon(Icons.login),
-                              label: Text(
-                                _isLoading && _loadingProvider == 'Google'
-                                    ? 'Signing in...'
-                                    : 'Continue with Google',
-                              ),
+                              icon: const Icon(Icons.login),
+                              label: const Text('Continue with Google'),
                               style: ElevatedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 16,
@@ -287,36 +455,14 @@ class _SignInPageState extends ConsumerState<SignInPage>
                           SizedBox(
                             width: double.infinity,
                             child: OutlinedButton.icon(
-                              onPressed:
-                                  _isLoading
-                                      ? null
-                                      : () => _handleSignIn(() async {
-                                        final authRepo = ref.read(
-                                          firebaseAuthRepositoryProvider,
-                                        );
-                                        await authRepo.signInWithMicrosoft();
+                              onPressed: authState.isLoading
+                                  ? null
+                                  : () => _handleSocialSignIn(() async {
+                                        final authNotifier = ref.read(authNotifierProvider.notifier);
+                                        await authNotifier.signInWithMicrosoft();
                                       }, 'Microsoft'),
-                              icon:
-                                  _isLoading && _loadingProvider == 'Microsoft'
-                                      ? AnimatedBuilder(
-                                        animation: _loadingRotationAnimation,
-                                        builder: (context, child) {
-                                          return Transform.rotate(
-                                            angle:
-                                                _loadingRotationAnimation
-                                                    .value *
-                                                2 *
-                                                3.14159,
-                                            child: const Icon(Icons.refresh),
-                                          );
-                                        },
-                                      )
-                                      : const Icon(Icons.business),
-                              label: Text(
-                                _isLoading && _loadingProvider == 'Microsoft'
-                                    ? 'Signing in...'
-                                    : 'Continue with Microsoft',
-                              ),
+                              icon: const Icon(Icons.business),
+                              label: const Text('Continue with Microsoft'),
                               style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 16,

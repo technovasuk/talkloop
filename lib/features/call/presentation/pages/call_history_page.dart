@@ -12,7 +12,8 @@ class CallHistoryPage extends StatefulWidget {
   State<CallHistoryPage> createState() => _CallHistoryPageState();
 }
 
-class _CallHistoryPageState extends State<CallHistoryPage> with WidgetsBindingObserver {
+class _CallHistoryPageState extends State<CallHistoryPage>
+    with WidgetsBindingObserver {
   late CallHistoryBloc _callHistoryBloc;
 
   @override
@@ -44,7 +45,23 @@ class _CallHistoryPageState extends State<CallHistoryPage> with WidgetsBindingOb
       value: _callHistoryBloc,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Call History'),
+          title: Row(
+            children: [
+              Image.asset(
+                'assets/images/talkloop.png',
+                color:
+                    Theme.of(context).brightness == Brightness.dark
+                        ? null
+                        : Colors.white,
+                height: 40,
+                width: 60,
+              ),
+              const Text(
+                'Calls',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
           backgroundColor: Theme.of(context).primaryColor,
           foregroundColor: Colors.white,
           actions: [
@@ -66,12 +83,12 @@ class _CallHistoryPageState extends State<CallHistoryPage> with WidgetsBindingOb
                 context.push('/dial');
               },
             ),
-           /* IconButton(
+            IconButton(
               icon: const Icon(Icons.settings),
               onPressed: () {
                 context.push('/settings');
               },
-            ),*/
+            ),
           ],
         ),
         body: BlocBuilder<CallHistoryBloc, CallHistoryState>(
@@ -111,7 +128,7 @@ class _CallHistoryPageState extends State<CallHistoryPage> with WidgetsBindingOb
                   ),
                 );
               }
-              
+
               return Column(
                 children: [
                   // Clear all button
@@ -126,7 +143,10 @@ class _CallHistoryPageState extends State<CallHistoryPage> with WidgetsBindingOb
                         ),
                         TextButton.icon(
                           onPressed: () {
-                            _showClearAllDialog(context, context.read<CallHistoryBloc>());
+                            _showClearAllDialog(
+                              context,
+                              context.read<CallHistoryBloc>(),
+                            );
                           },
                           icon: const Icon(Icons.clear_all),
                           label: const Text('Clear All'),
@@ -142,9 +162,15 @@ class _CallHistoryPageState extends State<CallHistoryPage> with WidgetsBindingOb
                         final call = state.callHistory[index];
                         return CallHistoryItem(
                           call: call,
-                          onRedial: () => _redialCall(context, call.phoneNumber),
+                          onRedial:
+                              () => _redialCall(context, call.phoneNumber),
                           onSaveContact: () => _saveToContacts(context, call),
-                          onDelete: () => _deleteCall(context, call.id, context.read<CallHistoryBloc>()),
+                          onDelete:
+                              () => _deleteCall(
+                                context,
+                                call.id,
+                                context.read<CallHistoryBloc>(),
+                              ),
                         );
                       },
                     ),
@@ -152,7 +178,7 @@ class _CallHistoryPageState extends State<CallHistoryPage> with WidgetsBindingOb
                 ],
               );
             }
-            
+
             return const Center(child: CircularProgressIndicator());
           },
         ),
@@ -163,23 +189,26 @@ class _CallHistoryPageState extends State<CallHistoryPage> with WidgetsBindingOb
   void _showClearAllDialog(BuildContext context, CallHistoryBloc bloc) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Clear All Call History'),
-        content: const Text('Are you sure you want to delete all call history? This action cannot be undone.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Clear All Call History'),
+            content: const Text(
+              'Are you sure you want to delete all call history? This action cannot be undone.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () {
+                  bloc.add(ClearAllCallHistory());
+                  Navigator.of(context).pop();
+                },
+                child: const Text('Clear All'),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () {
-              bloc.add(ClearAllCallHistory());
-              Navigator.of(context).pop();
-            },
-            child: const Text('Clear All'),
-          ),
-        ],
-      ),
     );
   }
 
@@ -199,23 +228,26 @@ class _CallHistoryPageState extends State<CallHistoryPage> with WidgetsBindingOb
   void _deleteCall(BuildContext context, String callId, CallHistoryBloc bloc) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Call'),
-        content: const Text('Are you sure you want to delete this call from history?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Delete Call'),
+            content: const Text(
+              'Are you sure you want to delete this call from history?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () {
+                  bloc.add(DeleteCallHistory(callId));
+                  Navigator.of(context).pop();
+                },
+                child: const Text('Delete'),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () {
-              bloc.add(DeleteCallHistory(callId));
-              Navigator.of(context).pop();
-            },
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -295,38 +327,39 @@ class CallHistoryItem extends StatelessWidget {
                 break;
             }
           },
-          itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 'redial',
-              child: Row(
-                children: [
-                  Icon(Icons.call),
-                  SizedBox(width: 8),
-                  Text('Redial'),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'save',
-              child: Row(
-                children: [
-                  Icon(Icons.person_add),
-                  SizedBox(width: 8),
-                  Text('Save to Contacts'),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'delete',
-              child: Row(
-                children: [
-                  Icon(Icons.delete),
-                  SizedBox(width: 8),
-                  Text('Delete'),
-                ],
-              ),
-            ),
-          ],
+          itemBuilder:
+              (context) => [
+                const PopupMenuItem(
+                  value: 'redial',
+                  child: Row(
+                    children: [
+                      Icon(Icons.call),
+                      SizedBox(width: 8),
+                      Text('Redial'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'save',
+                  child: Row(
+                    children: [
+                      Icon(Icons.person_add),
+                      SizedBox(width: 8),
+                      Text('Save to Contacts'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete),
+                      SizedBox(width: 8),
+                      Text('Delete'),
+                    ],
+                  ),
+                ),
+              ],
         ),
         onTap: onRedial, // Tap to redial
       ),
@@ -337,7 +370,7 @@ class CallHistoryItem extends StatelessWidget {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final callDate = DateTime(dateTime.year, dateTime.month, dateTime.day);
-    
+
     if (callDate == today) {
       return 'Today ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
     } else if (callDate == today.subtract(const Duration(days: 1))) {
@@ -410,7 +443,9 @@ class _SaveContactDialogState extends State<SaveContactDialog> {
               // For now, we'll just show a success message
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Contact "${_nameController.text}" saved successfully!'),
+                  content: Text(
+                    'Contact "${_nameController.text}" saved successfully!',
+                  ),
                   backgroundColor: Colors.green,
                 ),
               );

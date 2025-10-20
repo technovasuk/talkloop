@@ -47,3 +47,5 @@ class ToggleSpeaker extends CallSessionEvent {
   final int callId;
   ToggleSpeaker(this.callId);
 }
+
+class ResetCallState extends CallSessionEvent {}

@@ -63,20 +63,31 @@ class _ChatListPageState extends State<ChatListPage> {
       backgroundColor:
           isDark ? const Color(0xFF0D1117) : const Color(0xFFF0F2F5),
       appBar: AppBar(
+        title: Row(
+          children: [
+            Image.asset(
+              'assets/images/talkloop.png',
+              color: Theme.of(context).brightness == Brightness.dark ? null : Colors.white,
+              height: 40,
+              width: 60,
+            ),
+            const Text('Messages', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+          ],
+        ),
         backgroundColor: Theme.of(context).primaryColor,
         foregroundColor: Colors.white,
-        title: const Text(
-          'Chats',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () => _showSnackBar('Search functionality coming soon'),
+            icon: const Icon(Icons.notifications),
+            onPressed: () => context.push('/notifications'),
           ),
           IconButton(
-            icon: const Icon(Icons.more_vert),
-            onPressed: () => _showSnackBar('More options coming soon'),
+            icon: const Icon(Icons.add_ic_call),
+            onPressed: () => context.push('/dial'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () => context.push('/settings'),
           ),
         ],
       ),
@@ -87,11 +98,11 @@ class _ChatListPageState extends State<ChatListPage> {
           return _buildChatItem(chat, isDark);
         },
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton(/*
         backgroundColor:
-            isDark ? const Color(0xFF075E54) : const Color(0xFF25D366),
+            isDark ? const Color(0xFF075E54) : const Color(0xFF075E54),*/
         onPressed: () => _showSnackBar('New chat functionality coming soon'),
-        child: const Icon(Icons.chat, color: Colors.white),
+        child: const Icon(Icons.chat, ),
       ),
     );
   }

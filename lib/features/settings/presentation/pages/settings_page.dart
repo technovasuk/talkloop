@@ -1,38 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../auth/infrastructure/firebase_auth_repository.dart';
-import 'package:firebase_auth/firebase_auth.dart' as fa;
+import '../../../auth/application/auth_notifier.dart';
+import '../../../auth/domain/auth_models.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authRepo = ref.read(firebaseAuthRepositoryProvider);
+    final authNotifier = ref.read(authNotifierProvider.notifier);
+    final authState = ref.watch(authNotifierProvider);
 
     // Listen to auth state changes and navigate when user logs out
-    ref.listen<AsyncValue<fa.User?>>(authStateProvider, (previous, next) {
-      next.when(
-        data: (user) {
-          if (user == null && previous?.value != null) {
-            // User just logged out, navigate to sign-in
-            if (context.mounted) {
-              context.go('/sign-in');
-            }
-          }
-        },
-        loading: () {
-          // Still loading
-        },
-        error: (_, __) {
-          // Error occurred
-        },
-      );
+    ref.listen<AuthState>(authNotifierProvider, (previous, next) {
+      if (!next.isAuthenticated && previous?.isAuthenticated == true) {
+        // User just logged out, navigate to sign-in
+        if (context.mounted) {
+          context.go('/sign-in');
+        }
+      }
     });
 
     return Scaffold(
       appBar: AppBar(
+
         title: const Text('Settings'),
         backgroundColor: Theme.of(context).primaryColor,
         foregroundColor: Colors.white,
@@ -84,6 +76,34 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            
+            // User Information Section
+            if (authState.authData != null)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'User Information',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _buildInfoRow('Name', authState.authData!.user.name),
+                      _buildInfoRow('Email', authState.authData!.user.email),
+                      _buildInfoRow('Extension ID', authState.authData!.extensionId.toString()),
+                      _buildInfoRow('SIP Server', authState.authData!.sipServer.serverUrl),
+                      _buildInfoRow('Server Location', authState.authData!.sipServer.location),
+                    ],
+                  ),
+                ),
+              ),
+            
             const SizedBox(height: 16),
             
             // App Information Section
@@ -144,7 +164,7 @@ class SettingsPage extends ConsumerWidget {
                         ),
                       ),
                       subtitle: const Text('Sign out of your account'),
-                      onTap: () => _showLogoutDialog(context, authRepo),
+                      onTap: () => _showLogoutDialog(context, authNotifier),
                     ),
                   ],
                 ),
@@ -185,7 +205,7 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 
-  void _showLogoutDialog(BuildContext context, FirebaseAuthRepository authRepo) {
+  void _showLogoutDialog(BuildContext context, AuthNotifier authNotifier) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -201,7 +221,7 @@ class SettingsPage extends ConsumerWidget {
               onPressed: () async {
                 Navigator.of(context).pop();
                 try {
-                  await authRepo.signOut();
+                  await authNotifier.signOut();
                   // The auth state listener should handle navigation automatically
                   // No need to manually navigate here
                 } catch (e) {

@@ -1,85 +1,64 @@
 {
   "project_info": {
-    "project_number": "443314621577",
-    "firebase_url": "https://clone-f2e69-default-rtdb.firebaseio.com",
-    "project_id": "clone-f2e69",
-    "storage_bucket": "clone-f2e69.firebasestorage.app"
+    "project_number": "146169720269",
+    "project_id": "talk-loop-b1e66",
+    "storage_bucket": "talk-loop-b1e66.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:443314621577:android:8404b3189dec2a7bc8ca58",
+        "mobilesdk_app_id": "1:146169720269:android:7d332cfa77d16bbd152884",
         "android_client_info": {
-          "package_name": "com.u99tech.talkloop"
+          "package_name": "com.ninetynine.talkloop"
         }
       },
       "oauth_client": [
         {
-          "client_id": "443314621577-kdjmafdfdf88js5itj6rh8fgcbeml09f.apps.googleusercontent.com",
+          "client_id": "146169720269-03o9vlpe92la0p7jabu3uqqolvqbaht1.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.u99tech.talkloop",
+            "package_name": "com.ninetynine.talkloop",
+            "certificate_hash": "15bee3a38798d769a51d4fdbccd88a34e73d731c"
+          }
+        },
+        {
+          "client_id": "146169720269-1scpmt8rosva5lf5dvltbatv2a7kju3d.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ninetynine.talkloop",
             "certificate_hash": "95ca6d9dba12eb02327a27f7e803b07a556c5927"
           }
         },
         {
-          "client_id": "443314621577-h4vr31r0q1f1ok6hhj2n602qvvj6u472.apps.googleusercontent.com",
+          "client_id": "146169720269-p5vcmbb940abe1hpdsdh13geqeoajngh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ninetynine.talkloop",
+            "certificate_hash": "4a18eee49af7e58243e9b2e30db1aba1c172fc22"
+          }
+        },
+        {
+          "client_id": "146169720269-ct1nr6ot18gt9etafpo430cegei0ipfr.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyD3Dj-gRSaV1rpcM_7Y-dPqc0Am6Ps4q9c"
+          "current_key": "AIzaSyCaP5Ljjab9vxth7owPn4R0QGsH-uNeLOg"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "443314621577-h4vr31r0q1f1ok6hhj2n602qvvj6u472.apps.googleusercontent.com",
+              "client_id": "146169720269-ct1nr6ot18gt9etafpo430cegei0ipfr.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "443314621577-8e1qlci2dvitkmmr5p3q3fsntufgm857.apps.googleusercontent.com",
+              "client_id": "146169720269-umifgbbtptckk4997jto89e3k52mv4mt.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.99tech.talkloop"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:443314621577:android:492b335f15c78628c8ca58",
-        "android_client_info": {
-          "package_name": "com.yt.youtubeclone"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "443314621577-h4vr31r0q1f1ok6hhj2n602qvvj6u472.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyD3Dj-gRSaV1rpcM_7Y-dPqc0Am6Ps4q9c"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "443314621577-h4vr31r0q1f1ok6hhj2n602qvvj6u472.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "443314621577-8e1qlci2dvitkmmr5p3q3fsntufgm857.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.99tech.talkloop"
+                "bundle_id": "com.ninetynine.talkloop"
               }
             }
           ]

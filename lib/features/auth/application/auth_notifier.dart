@@ -45,7 +45,19 @@ class AuthNotifier extends StateNotifier<AuthState> {
   // Auto sign in with saved credentials
   Future<void> _autoSignIn() async {
     try {
-      final fcmToken = await FirebaseMessaging.instance.getToken();
+      // Ensure Firebase is initialized before accessing FirebaseMessaging
+      String? fcmToken;
+      try {
+        fcmToken = await FirebaseMessaging.instance.getToken();
+      } catch (e) {
+        // If Firebase is not initialized, skip FCM token
+        if (e.toString().contains('FirebaseApp') || e.toString().contains('not initialized')) {
+          fcmToken = null;
+        } else {
+          rethrow;
+        }
+      }
+      
       if (fcmToken != null) {
         final authData = await _authRepository.autoSignIn(fcmToken);
         if (authData != null) {
@@ -73,7 +85,19 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(isLoading: true, error: null);
     
     try {
-      final fcmToken = await FirebaseMessaging.instance.getToken();
+      // Ensure Firebase is initialized before accessing FirebaseMessaging
+      String? fcmToken;
+      try {
+        fcmToken = await FirebaseMessaging.instance.getToken();
+      } catch (e) {
+        // If Firebase is not initialized, skip FCM token
+        if (e.toString().contains('FirebaseApp') || e.toString().contains('not initialized')) {
+          fcmToken = null;
+        } else {
+          rethrow;
+        }
+      }
+      
       if (fcmToken == null) {
         throw Exception('Failed to get FCM token');
       }
@@ -103,23 +127,31 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final user = userCredential.user;
       
       if (user != null) {
-        // Create a mock AuthResponse for Firebase users
-        // In a real app, you might want to call your backend API here
-        final authData = AuthResponse(
-          extensionId: 0, // This should come from your backend
-          secret: '', // This should come from your backend
-          sipServer: const SipServer(
-            id: 0,
-            serverUrl: '',
-            ip: '',
-            location: '',
-          ),
-          user: AuthUser(
-            id: 0,
-            email: user.email ?? '',
-            name: user.displayName ?? '',
-          ),
-        );
+        // Get FCM token
+        String? fcmToken;
+        try {
+          fcmToken = await FirebaseMessaging.instance.getToken();
+        } catch (e) {
+          if (e.toString().contains('FirebaseApp') || e.toString().contains('not initialized')) {
+            fcmToken = null;
+          } else {
+            rethrow;
+          }
+        }
+        
+        if (fcmToken == null) {
+          throw Exception('Failed to get FCM token');
+        }
+
+        // Get the UID from Firebase Auth user
+        final uid = user.uid;
+        
+        if (uid.isEmpty) {
+          throw Exception('Failed to get UID from Firebase user');
+        }
+        
+        // Call the Firebase login API with UID as idToken
+        final authData = await _authRepository.signInWithFirebase(uid, fcmToken);
         
         state = state.copyWith(
           isLoading: false,
@@ -147,23 +179,31 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final user = userCredential.user;
       
       if (user != null) {
-        // Create a mock AuthResponse for Firebase users
-        // In a real app, you might want to call your backend API here
-        final authData = AuthResponse(
-          extensionId: 0, // This should come from your backend
-          secret: '', // This should come from your backend
-          sipServer: const SipServer(
-            id: 0,
-            serverUrl: '',
-            ip: '',
-            location: '',
-          ),
-          user: AuthUser(
-            id: 0,
-            email: user.email ?? '',
-            name: user.displayName ?? '',
-          ),
-        );
+        // Get FCM token
+        String? fcmToken;
+        try {
+          fcmToken = await FirebaseMessaging.instance.getToken();
+        } catch (e) {
+          if (e.toString().contains('FirebaseApp') || e.toString().contains('not initialized')) {
+            fcmToken = null;
+          } else {
+            rethrow;
+          }
+        }
+        
+        if (fcmToken == null) {
+          throw Exception('Failed to get FCM token');
+        }
+
+        // Get the ID token from Firebase Auth
+        final idToken = await user.getIdToken();
+        
+        if (idToken == null) {
+          throw Exception('Failed to get ID token from Firebase');
+        }
+        
+        // Call the Firebase login API
+        final authData = await _authRepository.signInWithFirebase(idToken, fcmToken);
         
         state = state.copyWith(
           isLoading: false,
@@ -174,6 +214,80 @@ class AuthNotifier extends StateNotifier<AuthState> {
       } else {
         throw Exception('Failed to get user information from Microsoft');
       }
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  // Send OTP to phone number
+  Future<void> sendOtp(String phoneNumber, String countryCode) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      // Ensure Firebase is initialized before accessing FirebaseMessaging
+      String? fcmToken;
+      try {
+        fcmToken = await FirebaseMessaging.instance.getToken();
+      } catch (e) {
+        // If Firebase is not initialized, skip FCM token
+        if (e.toString().contains('FirebaseApp') || e.toString().contains('not initialized')) {
+          fcmToken = null;
+        } else {
+          rethrow;
+        }
+      }
+      
+      if (fcmToken == null) {
+        throw Exception('Failed to get FCM token');
+      }
+
+      await _authRepository.sendOtp(phoneNumber, countryCode, fcmToken);
+      
+      state = state.copyWith(
+        isLoading: false,
+        error: null,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  // Verify OTP and sign in
+  Future<void> verifyOtp(String phoneNumber, String countryCode, String otp) async {
+    state = state.copyWith(isLoading: true, error: null);
+    
+    try {
+      // Ensure Firebase is initialized before accessing FirebaseMessaging
+      String? fcmToken;
+      try {
+        fcmToken = await FirebaseMessaging.instance.getToken();
+      } catch (e) {
+        // If Firebase is not initialized, skip FCM token
+        if (e.toString().contains('FirebaseApp') || e.toString().contains('not initialized')) {
+          fcmToken = null;
+        } else {
+          rethrow;
+        }
+      }
+      
+      if (fcmToken == null) {
+        throw Exception('Failed to get FCM token');
+      }
+
+      final authData = await _authRepository.verifyOtp(phoneNumber, countryCode, otp, fcmToken);
+      
+      state = state.copyWith(
+        isLoading: false,
+        isAuthenticated: true,
+        authData: authData,
+        error: null,
+      );
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -196,6 +310,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
     }
   }
+
 
   // Clear error
   void clearError() {

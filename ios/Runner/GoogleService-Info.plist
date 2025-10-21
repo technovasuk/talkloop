@@ -3,21 +3,23 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>443314621577-8e1qlci2dvitkmmr5p3q3fsntufgm857.apps.googleusercontent.com</string>
+	<string>146169720269-umifgbbtptckk4997jto89e3k52mv4mt.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.443314621577-8e1qlci2dvitkmmr5p3q3fsntufgm857</string>
+	<string>com.googleusercontent.apps.146169720269-umifgbbtptckk4997jto89e3k52mv4mt</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>146169720269-03o9vlpe92la0p7jabu3uqqolvqbaht1.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
-	<string>AIzaSyB3omPpGYB4IGhALuFPi0fDyUSl3TyOvTw</string>
+	<string>AIzaSyA1ENISNjWxnb9W95PizNMEKbkIJftCsAU</string>
 	<key>GCM_SENDER_ID</key>
-	<string>443314621577</string>
+	<string>146169720269</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.u99tech.talkloop</string>
+	<string>com.ninetynine.talkloop</string>
 	<key>PROJECT_ID</key>
-	<string>clone-f2e69</string>
+	<string>talk-loop-b1e66</string>
 	<key>STORAGE_BUCKET</key>
-	<string>clone-f2e69.firebasestorage.app</string>
+	<string>talk-loop-b1e66.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -29,8 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:443314621577:ios:63e21a0ea6ddc740c8ca58</string>
-	<key>DATABASE_URL</key>
-	<string>https://clone-f2e69-default-rtdb.firebaseio.com</string>
+	<string>1:146169720269:ios:2cde659cae472ca2152884</string>
 </dict>
 </plist>

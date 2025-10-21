@@ -17,12 +17,30 @@ import '../../features/chat/domain/chat_entity.dart';
 import '../../features/voicemail/presentation/pages/voicemail_list_page.dart';
 import '../../features/voicemail/presentation/pages/voicemail_detail_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
+import '../../features/auth/presentation/pages/otp_verification_page.dart';
+import '../../shared/widgets/country_code_picker.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [
     GoRoute(path: '/splash', builder: (_, __) => const SplashPage()),
     GoRoute(path: '/sign-in', builder: (_, __) => const SignInPage()),
+    GoRoute(
+      path: '/otp-verification',
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        return OtpVerificationPage(
+          phoneNumber: extra?['phoneNumber'] ?? '',
+          countryCode: extra?['countryCode'] ?? '',
+          country: extra?['country'] as Country? ?? const Country(
+            name: 'United States',
+            code: 'US',
+            dialCode: '+1',
+            flag: '🇺🇸',
+          ),
+        );
+      },
+    ),
     GoRoute(
       path: '/',
       builder: (_, __) => const AuthGuard(child: HomeTabs()),

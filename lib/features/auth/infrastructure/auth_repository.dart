@@ -33,6 +33,42 @@ class AuthRepository {
     }
   }
 
+  // Send OTP to phone number
+  Future<void> sendOtp(String phoneNumber, String countryCode, String fcmToken) async {
+    try {
+      final request = PhoneAuthRequest(
+        phoneNumber: phoneNumber,
+        countryCode: countryCode,
+        fcmToken: fcmToken,
+      );
+
+      await _apiService.sendOtp(request);
+    } catch (e) {
+      throw Exception('Failed to send OTP: $e');
+    }
+  }
+
+  // Verify OTP and sign in
+  Future<AuthResponse> verifyOtp(String phoneNumber, String countryCode, String otp, String fcmToken) async {
+    try {
+      final request = OtpVerificationRequest(
+        phoneNumber: phoneNumber,
+        countryCode: countryCode,
+        otp: otp,
+        fcmToken: fcmToken,
+      );
+
+      final response = await _apiService.verifyOtp(request);
+      
+      // Save auth data for phone authentication
+      await _storageService.saveAuthData(response);
+      
+      return response;
+    } catch (e) {
+      throw Exception('OTP verification failed: $e');
+    }
+  }
+
   // Auto sign in with saved credentials
   Future<AuthResponse?> autoSignIn(String fcmToken) async {
     try {
@@ -84,7 +120,24 @@ class AuthRepository {
     return await _storageService.getUserCredentials();
   }
 
+  // Sign in with Firebase (Google/Microsoft)
+  Future<AuthResponse> signInWithFirebase(String idToken, String fcmToken) async {
+    try {
+      final request = FirebaseLoginRequest(
+        idToken: idToken,
+        fcmToken: fcmToken,
+      );
 
+      final response = await _apiService.firebaseLogin(request);
+      
+      // Save auth data for Firebase authentication
+      await _storageService.saveAuthData(response);
+      
+      return response;
+    } catch (e) {
+      throw Exception('Firebase sign in failed: $e');
+    }
+  }
 }
 
 // Providers

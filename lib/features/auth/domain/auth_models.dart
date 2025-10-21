@@ -18,6 +18,66 @@ class AuthRequest {
   }
 }
 
+class PhoneAuthRequest {
+  final String phoneNumber;
+  final String countryCode;
+  final String fcmToken;
+
+  const PhoneAuthRequest({
+    required this.phoneNumber,
+    required this.countryCode,
+    required this.fcmToken,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'phoneNumber': phoneNumber,
+      'countryCode': countryCode,
+      'fcmToken': fcmToken,
+    };
+  }
+}
+
+class OtpVerificationRequest {
+  final String phoneNumber;
+  final String countryCode;
+  final String otp;
+  final String fcmToken;
+
+  const OtpVerificationRequest({
+    required this.phoneNumber,
+    required this.countryCode,
+    required this.otp,
+    required this.fcmToken,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'phoneNumber': phoneNumber,
+      'countryCode': countryCode,
+      'otp': otp,
+      'fcmToken': fcmToken,
+    };
+  }
+}
+
+class FirebaseLoginRequest {
+  final String idToken;
+  final String fcmToken;
+
+  const FirebaseLoginRequest({
+    required this.idToken,
+    required this.fcmToken,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'idToken': idToken,
+      'fcmToken': fcmToken,
+    };
+  }
+}
+
 class SipServer {
   final int id;
   final String serverUrl;

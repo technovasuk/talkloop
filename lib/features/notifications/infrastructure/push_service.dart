@@ -25,17 +25,35 @@ class PushService {
     // Request permissions
     await _requestPermissions();
 
-    // Listen to FCM messages
-    FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleBackgroundMessage);
+    // Listen to FCM messages only if Firebase is initialized
+    try {
+      FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
+      FirebaseMessaging.onMessageOpenedApp.listen(_handleBackgroundMessage);
+    } catch (e) {
+      // If Firebase is not initialized, skip FCM setup
+      if (e.toString().contains('FirebaseApp') || e.toString().contains('not initialized')) {
+        // Firebase not ready, skip FCM setup
+      } else {
+        rethrow;
+      }
+    }
   }
 
   Future<void> _requestPermissions() async {
-    await FirebaseMessaging.instance.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    try {
+      await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+    } catch (e) {
+      // If Firebase is not initialized, skip permission request
+      if (e.toString().contains('FirebaseApp') || e.toString().contains('not initialized')) {
+        // Firebase not ready, skip permission request
+      } else {
+        rethrow;
+      }
+    }
   }
 
   Future<void> _handleForegroundMessage(RemoteMessage message) async {

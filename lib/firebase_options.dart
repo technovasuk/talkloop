@@ -59,7 +59,7 @@ class DefaultFirebaseOptions {
     projectId: 'clone-f2e69',
     databaseURL: 'https://clone-f2e69-default-rtdb.firebaseio.com',
     storageBucket: 'clone-f2e69.firebasestorage.app',
-    iosBundleId: 'com.99tech.talkloop',
+    iosBundleId: 'com.ninetynine.talkloop',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -69,7 +69,7 @@ class DefaultFirebaseOptions {
     projectId: 'clone-f2e69',
     databaseURL: 'https://clone-f2e69-default-rtdb.firebaseio.com',
     storageBucket: 'clone-f2e69.firebasestorage.app',
-    iosBundleId: 'com.99tech.talkloop',
+    iosBundleId: 'com.ninetynine.talkloop',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

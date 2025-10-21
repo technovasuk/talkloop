@@ -10,9 +10,21 @@ import 'features/call/infrastructure/siprix_adapter.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  
+  // Initialize Firebase with proper error handling
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    // If Firebase is already initialized, this is expected and we can continue
+    if (e.toString().contains('duplicate-app')) {
+      // Firebase is already initialized, continue
+    } else {
+      // Re-throw other errors
+      rethrow;
+    }
+  }
   
   // Initialize analytics
   final analytics = AnalyticsService();

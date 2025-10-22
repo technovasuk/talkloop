@@ -32,6 +32,27 @@ class SipConfigurationService {
       print('❌ Failed to configure SIP account: $e');
       throw Exception('Failed to configure SIP account: $e');
     }
+  }// Configure SIP account after successful authentication
+  Future<void> AddSipAccount(WidgetRef ref, AuthResponse authData) async {
+    try {
+
+      // Add account to Siprix
+      await addSipAccount(
+        ref,
+        server: authData.sipServer.serverUrl,
+        extension: authData.extensionId.toString(),
+        password: authData.secret,
+        transport: 'TLS',
+      );
+
+      print('✅ SIP account configured successfully');
+      print('📞 Server: ${authData.sipServer.serverUrl}');
+      print('📞 Extension: ${authData.extensionId}');
+      print('📞 User: ${authData.user.name} (${authData.user.email})');
+    } catch (e) {
+      print('❌ Failed to configure SIP account: $e');
+      throw Exception('Failed to configure SIP account: $e');
+    }
   }
 
   // Get current SIP configuration
@@ -73,3 +94,4 @@ class SipConfigurationService {
 final sipConfigurationServiceProvider = Provider<SipConfigurationService>((ref) {
   return SipConfigurationService();
 });
+

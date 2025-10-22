@@ -20,7 +20,11 @@ import '../../features/notifications/presentation/pages/notifications_page.dart'
 import '../../features/auth/presentation/pages/otp_verification_page.dart';
 import '../../shared/widgets/country_code_picker.dart';
 
+// Global navigator key for navigation from background
+final globalNavigatorKey = GlobalKey<NavigatorState>();
+
 final appRouter = GoRouter(
+  navigatorKey: globalNavigatorKey,
   initialLocation: '/splash',
   routes: [
     GoRoute(path: '/splash', builder: (_, __) => const SplashPage()),

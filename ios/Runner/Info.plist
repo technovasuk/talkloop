@@ -55,6 +55,8 @@
 	<string>This app needs local network access for VoIP calling.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>This app needs access to your contacts to import them and make calls or send messages.</string>
+	<key>NSCallKitUsageDescription</key>
+	<string>This app uses CallKit to provide native iOS calling experience.</string>
 	
 	<!-- Background Modes for VoIP -->
 	<key>UIBackgroundModes</key>

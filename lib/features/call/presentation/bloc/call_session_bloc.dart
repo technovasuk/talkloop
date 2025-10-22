@@ -153,11 +153,48 @@ class CallSessionBloc extends Bloc<CallSessionEvent, CallSessionState> {
           emit(state.copyWith(phase: CallStatus.failed, error: 'Call not found or not active'));
         }
       } else {
-        emit(state.copyWith(phase: CallStatus.failed, error: 'Call not found'));
+        // Handle test calls that don't exist in the real calls model
+        print('📞 Test call answered: ${event.callId}');
+        emit(state.copyWith(phase: CallStatus.connected, callId: event.callId));
+        
+        // Update call history with connected status for test call
+        if (_currentCallHistoryId != null) {
+          final callHistory = CallHistoryEntity(
+            id: _currentCallHistoryId!,
+            phoneNumber: state.to ?? 'Test Call',
+            status: CallStatus.connected,
+            startTime: _callStartTime!,
+            isIncoming: true,
+          );
+          await _callHistoryService.updateCallHistory(callHistory);
+        }
       }
     } catch (err) {
       emit(state.copyWith(phase: CallStatus.failed, error: 'Failed to answer call: ${err.toString()}'));
     }
+  }
+
+  // Method to handle incoming call initialization
+  Future<void> initializeIncomingCall({
+    required int callId,
+    required String from,
+  }) async {
+    print('📞 Initializing incoming call: $from (ID: $callId)');
+    
+    // Create call history entry for incoming call
+    _callStartTime = DateTime.now();
+    _currentCallHistoryId = callId.toString();
+    
+    final callHistory = CallHistoryEntity(
+      id: _currentCallHistoryId!,
+      phoneNumber: from,
+      status: CallStatus.ringing,
+      startTime: _callStartTime!,
+      isIncoming: true,
+    );
+    
+    await _callHistoryService.addCallHistory(callHistory);
+    print('📞 Created incoming call history for: $from');
   }
 
   Future<void> _onEnd(End event, Emitter<CallSessionState> emit) async {
@@ -194,7 +231,24 @@ class CallSessionBloc extends Bloc<CallSessionEvent, CallSessionState> {
           emit(state.copyWith(phase: CallStatus.failed, error: 'Call not found or not active'));
         }
       } else {
-        emit(state.copyWith(phase: CallStatus.failed, error: 'Call not found'));
+        // Handle test calls that don't exist in the real calls model
+        print('📞 Test call declined: ${event.callId}');
+        emit(state.copyWith(phase: CallStatus.ended));
+        
+        // Update call history with declined status for test call
+        if (_currentCallHistoryId != null && _callStartTime != null) {
+          final duration = endTime.difference(_callStartTime!).inSeconds;
+          final callHistory = CallHistoryEntity(
+            id: _currentCallHistoryId!,
+            phoneNumber: state.to ?? 'Test Call',
+            status: CallStatus.ended,
+            startTime: _callStartTime!,
+            endTime: endTime,
+            duration: duration,
+            isIncoming: true,
+          );
+          await _callHistoryService.updateCallHistory(callHistory);
+        }
       }
     } catch (err) {
       emit(state.copyWith(phase: CallStatus.failed, error: 'Failed to end call: ${err.toString()}'));

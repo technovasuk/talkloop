@@ -21,7 +21,12 @@ class IncomingCallPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return BlocProvider(
-      create: (context) => CallSessionBloc(ref, CallHistoryRepository()),
+      create: (context) {
+        final bloc = CallSessionBloc(ref, CallHistoryRepository());
+        // Initialize the incoming call
+        bloc.initializeIncomingCall(callId: callId, from: from);
+        return bloc;
+      },
       child: BlocConsumer<CallSessionBloc, CallSessionState>(
         listener: (context, state) {
           if (state.phase == CallStatus.ended || state.phase == CallStatus.failed) {

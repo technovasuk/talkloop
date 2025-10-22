@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../auth/application/auth_notifier.dart';
 import '../../../auth/domain/auth_models.dart';
+import '../../../call/infrastructure/call_listener_service.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -43,7 +44,7 @@ class SettingsPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,6 +71,38 @@ class SettingsPage extends ConsumerWidget {
                       trailing: const Icon(Icons.arrow_forward_ios),
                       onTap: () {
                         context.push('/sip-account');
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    ListTile(
+                      leading: const Icon(Icons.call_received, color: Colors.green),
+                      title: const Text('Test Incoming Call'),
+                      subtitle: const Text('Test incoming call notification'),
+                      trailing: const Icon(Icons.arrow_forward_ios),
+                      onTap: () {
+                        CallListenerService().triggerTestIncomingCall();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Test incoming call triggered!'),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    ListTile(
+                      leading: const Icon(Icons.notifications, color: Colors.orange),
+                      title: const Text('Test Notification'),
+                      subtitle: const Text('Test notification directly'),
+                      trailing: const Icon(Icons.arrow_forward_ios),
+                      onTap: () {
+                        CallListenerService().triggerTestNotification();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Test notification triggered!'),
+                            backgroundColor: Colors.orange,
+                          ),
+                        );
                       },
                     ),
                   ],

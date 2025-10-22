@@ -30,6 +30,14 @@
           }
         },
         {
+          "client_id": "146169720269-2afemc4p222jp5djub8dthl4sutvtdo2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ninetynine.talkloop",
+            "certificate_hash": "c7cac2d7574d8e1314e07797d9a97369945c9c5e"
+          }
+        },
+        {
           "client_id": "146169720269-p5vcmbb940abe1hpdsdh13geqeoajngh.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

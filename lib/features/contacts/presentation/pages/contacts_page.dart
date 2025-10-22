@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../domain/contact_entity.dart';
 import '../../infrastructure/contact_service.dart';
 import '../../../chat/domain/chat_entity.dart';
+import '../../../sms/presentation/pages/sms_dialog.dart';
+import '../../../sms/domain/sms_entity.dart';
 
 class ContactsPage extends ConsumerStatefulWidget {
   const ContactsPage({super.key});
@@ -97,6 +99,16 @@ class _ContactsPageState extends ConsumerState<ContactsPage> {
     );
 
     context.push('/chat', extra: {'chat': chat});
+  }
+
+  void _sendSms(String phoneNumber, String name) {
+    showDialog(
+      context: context,
+      builder: (context) => SmsDialog(
+        recipientNumber: phoneNumber,
+        recipientName: name,
+      ),
+    );
   }
 
   @override
@@ -250,12 +262,37 @@ class _ContactsPageState extends ConsumerState<ContactsPage> {
             fontSize: 16,
           ),
         ),
-        subtitle: Text(
-          contact.phoneNumber,
-          style: TextStyle(
-            color: isDark ? const Color(0xFF9E9E9E) : const Color(0xFF757575),
-            fontSize: 14,
-          ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              contact.phoneNumber,
+              style: TextStyle(
+                color: isDark ? const Color(0xFF9E9E9E) : const Color(0xFF757575),
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: NumberType.detectNumberType(contact.phoneNumber) == SmsType.sip 
+                    ? Colors.blue.withOpacity(0.1)
+                    : Colors.green.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                NumberType.detectNumberType(contact.phoneNumber) == SmsType.sip ? 'SIP' : 'GSM',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  color: NumberType.detectNumberType(contact.phoneNumber) == SmsType.sip 
+                      ? Colors.blue 
+                      : Colors.green,
+                ),
+              ),
+            ),
+          ],
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -264,6 +301,11 @@ class _ContactsPageState extends ConsumerState<ContactsPage> {
               icon: const Icon(Icons.phone, color: Colors.green),
               onPressed: () => _makeCall(contact.phoneNumber),
               tooltip: 'Call',
+            ),
+            IconButton(
+              icon: const Icon(Icons.message, color: Colors.orange),
+              onPressed: () => _sendSms(contact.phoneNumber, contact.name),
+              tooltip: 'Send SMS',
             ),
             IconButton(
               icon: const Icon(Icons.chat, color: Colors.blue),

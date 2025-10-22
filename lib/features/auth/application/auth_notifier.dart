@@ -143,15 +143,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
           throw Exception('Failed to get FCM token');
         }
 
-        // Get the UID from Firebase Auth user
-        final uid = user.uid;
+        // Get the ID token from Firebase Auth
+        final idToken = await user.getIdToken();
         
-        if (uid.isEmpty) {
-          throw Exception('Failed to get UID from Firebase user');
+        if (idToken == null || idToken.isEmpty) {
+          throw Exception('Failed to get ID token from Firebase');
         }
         
-        // Call the Firebase login API with UID as idToken
-        final authData = await _authRepository.signInWithFirebase(uid, fcmToken);
+        // Call the Firebase login API with actual ID token
+        final authData = await _authRepository.signInWithFirebase(idToken, fcmToken);
         
         state = state.copyWith(
           isLoading: false,
@@ -198,7 +198,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         // Get the ID token from Firebase Auth
         final idToken = await user.getIdToken();
         
-        if (idToken == null) {
+        if (idToken == null || idToken.isEmpty) {
           throw Exception('Failed to get ID token from Firebase');
         }
         

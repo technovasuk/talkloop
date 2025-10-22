@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../bloc/call_history_bloc.dart';
 import '../../domain/call_history_entity.dart';
 import '../../infrastructure/call_history_repository.dart';
+import '../../../sms/presentation/pages/sms_dialog.dart';
+import '../../../chat/domain/chat_entity.dart';
+import '../../../auth/application/auth_notifier.dart';
+import '../../../auth/infrastructure/sip_configuration_service.dart';
 
-class CallHistoryPage extends StatefulWidget {
+class CallHistoryPage extends ConsumerStatefulWidget {
   const CallHistoryPage({super.key});
 
   @override
-  State<CallHistoryPage> createState() => _CallHistoryPageState();
+  ConsumerState<CallHistoryPage> createState() => _CallHistoryPageState();
 }
 
-class _CallHistoryPageState extends State<CallHistoryPage>
+class _CallHistoryPageState extends ConsumerState<CallHistoryPage>
     with WidgetsBindingObserver {
   late CallHistoryBloc _callHistoryBloc;
 
@@ -22,6 +27,11 @@ class _CallHistoryPageState extends State<CallHistoryPage>
     _callHistoryBloc = CallHistoryBloc(CallHistoryRepository());
     _callHistoryBloc.add(LoadCallHistory());
     WidgetsBinding.instance.addObserver(this);
+    
+    // Check authentication and configure SIP account
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _checkAuthAndConfigureSip();
+    });
   }
 
   @override
@@ -39,8 +49,63 @@ class _CallHistoryPageState extends State<CallHistoryPage>
     }
   }
 
+  // Check authentication and configure SIP account if authenticated
+  Future<void> _checkAuthAndConfigureSip() async {
+    final authState = ref.watch(authNotifierProvider);
+
+    if (authState.authData != null) {
+      // Check if SIP configuration already exists
+      final sipConfigService = ref.read(sipConfigurationServiceProvider);
+      final existingConfig = await sipConfigService.getCurrentSipConfig();
+      
+      // Only configure if no existing configuration
+      if (existingConfig == null) {
+        _configureSipAccount(authState.authData!);
+      }
+      else{
+        sipConfigService. AddSipAccount(ref, authState.authData!);
+      }
+    }
+  }
+
+  // Configure SIP account
+  Future<void> _configureSipAccount(authData) async {
+    try {
+      final sipConfigService = ref.read(sipConfigurationServiceProvider);
+      await sipConfigService.configureSipAccount(ref, authData);
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('SIP account configured successfully!'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to configure SIP account: $e'),
+            backgroundColor: Colors.orange,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+
+
     return BlocProvider.value(
       value: _callHistoryBloc,
       child: Scaffold(
@@ -171,6 +236,8 @@ class _CallHistoryPageState extends State<CallHistoryPage>
                                 call.id,
                                 context.read<CallHistoryBloc>(),
                               ),
+                          onStartChat: () => _startChat(context, call),
+                          onSendSms: () => _sendSms(context, call),
                         );
                       },
                     ),
@@ -185,6 +252,7 @@ class _CallHistoryPageState extends State<CallHistoryPage>
       ),
     );
   }
+
 
   void _showClearAllDialog(BuildContext context, CallHistoryBloc bloc) {
     showDialog(
@@ -250,6 +318,31 @@ class _CallHistoryPageState extends State<CallHistoryPage>
           ),
     );
   }
+
+  void _startChat(BuildContext context, CallHistoryEntity call) {
+    // Create a chat entity for the contact
+    final chat = ChatEntity(
+      id: call.phoneNumber,
+      name: call.contactName ?? call.phoneNumber,
+      lastMessage: 'Start a conversation',
+      lastMessageTime: DateTime.now(),
+      unreadCount: 0,
+      isGroup: false,
+      participants: [call.phoneNumber],
+    );
+
+    context.push('/chat', extra: {'chat': chat});
+  }
+
+  void _sendSms(BuildContext context, CallHistoryEntity call) {
+    showDialog(
+      context: context,
+      builder: (context) => SmsDialog(
+        recipientNumber: call.phoneNumber,
+        recipientName: call.contactName ?? call.phoneNumber,
+      ),
+    );
+  }
 }
 
 class CallHistoryItem extends StatelessWidget {
@@ -257,6 +350,8 @@ class CallHistoryItem extends StatelessWidget {
   final VoidCallback onRedial;
   final VoidCallback onSaveContact;
   final VoidCallback onDelete;
+  final VoidCallback onStartChat;
+  final VoidCallback onSendSms;
 
   const CallHistoryItem({
     super.key,
@@ -264,6 +359,8 @@ class CallHistoryItem extends StatelessWidget {
     required this.onRedial,
     required this.onSaveContact,
     required this.onDelete,
+    required this.onStartChat,
+    required this.onSendSms,
   });
 
   @override
@@ -319,6 +416,12 @@ class CallHistoryItem extends StatelessWidget {
               case 'redial':
                 onRedial();
                 break;
+              case 'chat':
+                onStartChat();
+                break;
+              case 'sms':
+                onSendSms();
+                break;
               case 'save':
                 onSaveContact();
                 break;
@@ -336,6 +439,26 @@ class CallHistoryItem extends StatelessWidget {
                       Icon(Icons.call),
                       SizedBox(width: 8),
                       Text('Redial'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'chat',
+                  child: Row(
+                    children: [
+                      Icon(Icons.chat, color: Colors.blue),
+                      SizedBox(width: 8),
+                      Text('Start Chat'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'sms',
+                  child: Row(
+                    children: [
+                      Icon(Icons.message, color: Colors.green),
+                      SizedBox(width: 8),
+                      Text('Send SMS'),
                     ],
                   ),
                 ),
